@@ -46,5 +46,6 @@ if will_rain:
         to=f"whatsapp:{PHONE_NUMBER}",
         content_sid="HX8dc9eea84231541b091557c47cc2a342"
     )
+     print(message.status)
 else:
     print("Not raining")
