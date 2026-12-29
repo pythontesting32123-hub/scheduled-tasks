@@ -6,33 +6,45 @@
 # See the solution video in the 100 Days of Python Course for explainations.
 
 
-from datetime import datetime
-import pandas
-import random
-import smtplib
 import os
+import requests
+from twilio.rest import Client
 
-# import os and use it to get the Github repository secrets
-MY_EMAIL = os.environ.get("MY_EMAIL")
-MY_PASSWORD = os.environ.get("MY_PASSWORD")
+OWM_Endpoint = "https://api.openweathermap.org/data/2.5/forecast"
+account_sid = os.environ["ACCOUNT_SID"]
+auth_token = os.environ["AUTH_TOKEN"]
+from_number = "+17372508034"
+api_key = os.environ["OWM_API_KEY"]
+PHONE_NUMBER = os.environ["PHONE_NUMBER"]
 
-today = datetime.now()
-today_tuple = (today.month, today.day)
+parameters = {
+    "lat": float(os.environ["LATITUDE"]),
+    "lon": float(os.environ["LONGITUDE"]),
+    "appid": api_key,
+    "cnt": 4
+}
 
-data = pandas.read_csv("birthdays.csv")
-birthdays_dict = {(data_row["month"], data_row["day"])                  : data_row for (index, data_row) in data.iterrows()}
-if today_tuple in birthdays_dict:
-    birthday_person = birthdays_dict[today_tuple]
-    file_path = f"letter_templates/letter_{random.randint(1, 3)}.txt"
-    with open(file_path) as letter_file:
-        contents = letter_file.read()
-        contents = contents.replace("[NAME]", birthday_person["name"])
+response = requests.get(
+    url=OWM_Endpoint,
+    params=parameters,
+    timeout=30
+)
+response.raise_for_status()
+data = response.json()
 
-    with smtplib.SMTP("YOUR EMAIL PROVIDER SMTP SERVER ADDRESS") as connection:
-        connection.starttls()
-        connection.login(MY_EMAIL, MY_PASSWORD)
-        connection.sendmail(
-            from_addr=MY_EMAIL,
-            to_addrs=birthday_person["email"],
-            msg=f"Subject:Happy Birthday!\n\n{contents}"
-        )
+will_rain = False
+for hourly_forecast in data["list"]:
+    condition = hourly_forecast["weather"][0]["id"]
+    if int(condition) < 700:
+        will_rain = True
+
+if will_rain:
+    client = Client(account_sid, auth_token)
+
+    message = client.messages.create(
+        from_=f"whatsapp:{from_number}",
+        to=f"whatsapp:{PHONE_NUMBER}",
+        content_sid="HX8dc9eea84231541b091557c47cc2a342"
+    )
+else:
+    print("Not raining")
