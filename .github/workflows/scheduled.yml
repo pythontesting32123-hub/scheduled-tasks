@@ -43,4 +43,4 @@ jobs:
           ACCOUNT_SID: ${{ secrets.ACCOUNT_SID }}
           AUTH_TOKEN: ${{ secrets.AUTH_TOKEN }}
           PHONE_NUMBER: ${{ secrets.PHONE_NUMBER }}
-        run: python main.pyy
+        run: python main.py
